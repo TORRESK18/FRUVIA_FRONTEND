@@ -1,0 +1,110 @@
+@if(store.catalogError()){<p class="info-panel">{{store.catalogError()}} <button (click)="store.refresh()">Reintentar</button></p>}
+<div class="page-heading discovery-heading">
+  <div>
+    <p class="eyebrow">DEL CAMPO A TU MESA</p>
+    <h1>{{ data()['favorites'] ? 'Tus favoritos' : data()['search'] ? 'Explora la cosecha' : 'Descubre lo fresco.' }}
+    </h1>
+    <p class="muted">{{ data()['favorites'] ? 'Guarda lo que más te gusta.' : 'Descubre alimentos de temporada y conecta
+      con quienes los cultivan.' }}</p>
+  </div><span class="demo-label">Catálogo de demostración</span>
+</div>
+
+@if (showDiscovery()) {
+<div class="campaign-grid">
+  <section class="campaign-main">
+    <div>
+      <p class="hero-tag">DE TEMPORADA · SLP</p>
+      <h2>Fresco desde el origen.</h2>
+      <p>Conoce lo que se cultiva cerca de ti y elige tu próxima cosecha.</p><a routerLink="/buscar"
+        class="btn btn-light">Explorar cosecha <fv-icon name="arrow" /></a>
+    </div>
+  </section>
+  <section class="campaign-side">
+    <p class="eyebrow">VENDE CON FRUVIA</p>
+    <h2>Tu cosecha. Tu precio.</h2>
+    <p>Conecta con hogares antes de trasladar tus productos.</p><a routerLink="/vender" class="btn btn-secondary">Conoce
+      cómo vender <fv-icon name="arrow" /></a>
+  </section>
+</div>
+<div class="harvest-gallery"><a routerLink="/productores" class="harvest-tile"><img
+      src="https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+      alt="Campos de cultivo" loading="lazy"><strong>Conoce a los productores</strong></a><a routerLink="/buscar"
+    class="harvest-tile"><img
+      src="https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+      alt="Frutas y verduras frescas" loading="lazy"><strong>Llena tu canasta</strong></a><a routerLink="/buscar"
+    class="harvest-tile"><img
+      src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+      alt="Cosecha de verduras" loading="lazy"><strong>Verduras de temporada</strong></a></div>
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <h2>Productores cerca de ti</h2>
+      <p class="muted">Conoce el origen · perfiles de muestra</p>
+    </div><a routerLink="/productores" class="collection-link">Ver mapa →</a>
+  </div>
+  <div class="producer-shelf">@for (producer of producers; track producer.id; let i = $index) {<a
+      class="producer-preview" routerLink="/productores" [queryParams]="{id:producer.id}"><img [src]="producerPhotos[i]"
+        alt="Paisaje agrícola ilustrativo" loading="lazy">
+      <div><strong>{{ producer.name }}</strong>
+        <p class="muted">{{ producer.region }}</p>
+      </div>
+    </a>}</div>
+</section>
+@for (collection of collections(); track collection.title) {<section class="section">
+  <div class="section-heading">
+    <div>
+      <h2>{{ collection.title }}</h2>
+      <p class="muted">{{ collection.subtitle }}</p>
+    </div><a [routerLink]="collection.title === 'Tus favoritos' ? '/favoritos' : '/buscar'" class="collection-link">Ver
+      todo →</a>
+  </div>
+  <div class="product-shelf">@for (product of collection.items; track product.id) {<fv-product-card
+      [product]="product" />} @empty {<p class="muted">Guarda productos con el corazón para encontrarlos aquí.</p>}
+  </div>
+</section>}
+<section class="delivery-promo">
+  <div>
+    <p class="eyebrow">AHORRA EN TU ENTREGA</p>
+    <h2>Recoge tu cosecha sin costo de envío.</h2>
+    <p>En esta versión, la recolección tiene costo de envío de $0; domicilio estimado $35.</p>
+  </div><button class="btn btn-primary" (click)="store.delivery.set('pickup')" routerLink="/buscar">Elegir
+    recolección</button>
+</section>
+}
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <h2>{{ isHome() ? 'Cosecha de la semana' : 'Productos' }}</h2>
+      <p class="muted">{{ filtered().length }} productos · precios ilustrativos</p>
+    </div><label class="sort-label">Ordenar <select aria-label="Ordenar productos" [value]="sort()"
+        (change)="sort.set($any($event.target).value)">
+        <option value="recommended">Recomendados</option>
+        <option value="low">Menor precio</option>
+        <option value="high">Mayor precio</option>
+      </select></label>
+  </div>
+  <div class="product-grid">@for (product of filtered(); track product.id) { <fv-product-card [product]="product" /> }
+    @empty { <div class="empty-state"><fv-icon name="search" />
+      <h3>No encontramos productos</h3>
+      <p>Prueba con otra búsqueda o categoría.</p><button class="btn btn-secondary" (click)="clearFilters()">Limpiar
+        filtros</button><a routerLink="/buscar">Ver catálogo completo</a>
+    </div> }</div>
+</section>
+@if (isHome()) {
+<div class="feature-strip">
+  <div><fv-icon name="sprout" /><span><strong>Venta directa</strong><small>Conoce al productor</small></span></div>
+  <div><fv-icon name="clock" /><span><strong>Pedidos anticipados</strong><small>Compra antes de la
+        cosecha</small></span></div>
+  <div><fv-icon name="truck" /><span><strong>Entrega organizada</strong><small>Planeación por zona</small></span></div>
+</div>
+<section class="seller-banner">
+  <div>
+    <p class="eyebrow">PARA QUIENES CULTIVAN</p>
+    <h2>Tu cosecha merece llegar más lejos.</h2>
+    <p>Publica lo que vas a cosechar, define tu precio y conoce la demanda antes de trasladar tus productos.</p><a
+      routerLink="/vender" class="btn btn-primary">Conoce cómo vender <fv-icon name="arrow" /></a>
+  </div>
+  <div class="seller-symbol"><img
+      src="https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+      alt="Campos agrícolas" loading="lazy"></div>
+</section> }

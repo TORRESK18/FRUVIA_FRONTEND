@@ -1,0 +1,20 @@
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">TU ESPACIO</p>
+        <h1>Mi cuenta</h1>
+        <p class="muted">Personaliza tu experiencia en FRUVIA.</p>
+    </div>
+</div>
+<section class="account-hero">
+    <div class="account-avatar"><span class="account-monogram">f.</span></div>
+    <div>
+        <h2>{{ auth.session() ? auth.session()?.user?.fullName : '¡Qué gusto tenerte aquí!' }}</h2>
+        <p>{{ auth.session() ? 'Gestiona tu actividad en FRUVIA.' : 'Explora libremente. Crea una cuenta cuando estés
+            listo para comprar o vender.' }}</p>
+    </div>@if (!auth.session()) { <a routerLink="/acceso" class="btn btn-primary">Iniciar sesión</a><a
+        routerLink="/acceso" [queryParams]="{modo:'registro'}" class="btn btn-secondary">Crear cuenta</a> } @else {
+    <button class="btn btn-secondary" (click)="auth.logout()">Cerrar sesión</button> }
+</section>
+<div class="account-links panel">@for (item of links; track item.path) { <a [routerLink]="item.path"><span
+            class="account-link-icon"><fv-icon [name]="item.icon" /></span><span><strong>{{ item.label
+                }}</strong><small>{{ item.description }}</small></span><fv-icon name="chevron" /></a> }</div>

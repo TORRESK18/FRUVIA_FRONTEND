@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-btn" type="button" aria-label="Abrir menú" (click)="drawer.set(true)"><fv-icon name="menu" /></button>
+    <a class="brand" routerLink="/" aria-label="FRUVIA inicio"><img src="assets/brand/fruvia-logo.webp" alt="Fruvia" width="900" height="246" /></a>
+    <div class="segmented header-delivery" role="group" aria-label="Modalidad de entrega"><button type="button" [class.active]="store.delivery() === 'delivery'" [attr.aria-pressed]="store.delivery() === 'delivery'" (click)="store.delivery.set('delivery')">A domicilio</button><button type="button" [class.active]="store.delivery() === 'pickup'" [attr.aria-pressed]="store.delivery() === 'pickup'" (click)="store.delivery.set('pickup')">Recoger</button></div>
+    <a class="location" routerLink="/productores"><fv-icon name="pin" /><span><small>Tu zona de entrega</small><strong>San Luis Potosí</strong></span></a>
+    <div class="header-browse"><form class="header-search" (submit)="$event.preventDefault(); search(searchInput.value)"><fv-icon name="search" /><input #searchInput type="search" [value]="searchQuery()" aria-label="Buscar productos" placeholder="Busca frutas, verduras y productores" /><button type="submit" class="header-search-submit" aria-label="Buscar"><fv-icon name="arrow" /></button></form><div class="header-categories" role="group" aria-label="Categorías">@for (item of categories; track item) { <button type="button" [class.active]="category() === item" [attr.aria-pressed]="category() === item" (click)="selectCategory(item)">{{ item }}</button> }</div></div>
+    <a class="header-account" [routerLink]="auth.session() ? '/cuenta' : '/acceso'"><fv-icon name="user" /><span>{{ auth.session() ? 'Mi cuenta' : 'Iniciar sesión' }}</span></a>
+    <a class="cart-link" routerLink="/carrito" aria-label="Mi canasta"><fv-icon name="cart" /><span>{{ store.count() }}</span></a>
+  </div>
+</header>
+<div class="app-layout">
+  <aside class="sidebar" aria-label="Navegación principal">
+    <nav>@for (link of links; track link.path) { <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored'}"><fv-icon [name]="link.icon" />{{ link.label }}</a> }</nav>
+    <div class="sidebar-bottom"><div class="sidebar-seller"><fv-icon name="sprout" /><strong>¿Cultivas alimentos?</strong><p>Haz que tu cosecha llegue a más hogares.</p><a routerLink="/vender" class="btn btn-primary">Quiero vender <fv-icon name="arrow" /></a></div>
+    <small class="muted">FRUVIA · Del campo a tu mesa</small></div>
+  </aside>
+  <main class="page-content" id="main-content"><router-outlet /></main>
+</div>
+<nav class="mobile-nav" aria-label="Navegación móvil">@for (link of mobileLinks; track link.path) { <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored'}"><span class="nav-icon"><fv-icon [name]="link.icon" />@if (link.icon === 'cart' && store.count()) { <b>{{ store.count() }}</b> }</span><span>{{ link.label }}</span></a> }</nav>
+@if (drawer()) {
+  <div class="drawer-backdrop" (click)="drawer.set(false)"></div>
+  <aside class="drawer" aria-label="Menú" (keydown.escape)="drawer.set(false)"><div class="row-between"><a class="brand" routerLink="/" (click)="drawer.set(false)"><img src="assets/brand/fruvia-logo.webp" alt="Fruvia" width="900" height="246" /></a><button class="icon-btn" aria-label="Cerrar menú" (click)="drawer.set(false)"><fv-icon name="close" /></button></div><p class="muted">Explora sin crear una cuenta.</p><nav>@for (link of links; track link.path) { <a [routerLink]="link.path" (click)="drawer.set(false)"><fv-icon [name]="link.icon" />{{ link.label }}</a> }<a routerLink="/vender" (click)="drawer.set(false)"><fv-icon name="sprout" />Vender mi cosecha</a><a routerLink="/acceso" (click)="drawer.set(false)"><fv-icon name="user" />Iniciar sesión</a></nav></aside>
+}
+@if (store.notice()) { <div class="toast" role="status"><fv-icon name="info" /><span>{{ store.notice() }}</span><button class="icon-btn" aria-label="Cerrar aviso" (click)="store.notice.set('')"><fv-icon name="close" /></button></div> }

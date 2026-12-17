@@ -1,0 +1,8 @@
+import { Component, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Product, money, producerName } from '../core/catalog';
+import { MarketStore } from '../core/market.store';
+import { IconComponent } from './icon.component';
+@Component({ selector: 'fv-product-card', standalone: true, imports: [RouterLink, IconComponent], template: `
+  <article class="product-card"><div class="product-media"><a [routerLink]="['/producto', product().id]" [attr.aria-label]="product().name"><img [src]="product().art" [alt]="product().name" loading="lazy" /></a><button class="favorite-btn" type="button" [class.selected]="store.isFavorite(product().id)" [attr.aria-pressed]="store.isFavorite(product().id)" [attr.aria-label]="'Favorito: ' + product().name" (click)="store.toggleFavorite(product().id)"><fv-icon name="heart" /></button></div><div class="product-info"><small class="muted">{{ producerName(product().producerId) }}</small><a class="product-title" [routerLink]="['/producto', product().id]">{{ product().name }}</a><div class="row-between"><span class="price">{{ money(product().price) }} <small>/ kg</small></span><button class="add-btn" type="button" [disabled]="store.quantity(product().id) >= product().stock" [attr.aria-label]="'Agregar ' + product().name" (click)="store.add(product().id)"><fv-icon name="plus" /></button></div><small class="muted">{{ product().stock }} kg de referencia</small></div></article>` })
+export class ProductCardComponent { readonly product = input.required<Product>(); readonly store = inject(MarketStore); readonly money = money; readonly producerName = producerName; }

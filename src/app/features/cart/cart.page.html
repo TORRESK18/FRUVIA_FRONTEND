@@ -1,0 +1,42 @@
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">TU COMPRA</p>
+        <h1>Mi canasta</h1>
+        <p class="muted">Revisa las cantidades antes de confirmar.</p>
+    </div>
+</div>
+@if (store.lines().length) { <div class="checkout-grid">
+    <section class="panel">
+        <h2>Productos</h2>@for (line of store.lines(); track line.product.id) { <article class="cart-row"><img
+                [src]="line.product.art" [alt]="line.product.name" />
+            <div class="cart-item-copy"><a [routerLink]="['/producto', line.product.id]"><strong>{{ line.product.name
+                        }}</strong></a><small class="muted">{{ money(line.product.price) }} / kg</small><button
+                    class="text-button" (click)="store.setQuantity(line.product.id, 0)">Eliminar</button></div>
+            <div class="cart-item-end"><strong>{{ money(line.product.price * line.quantity) }}</strong>
+                <div class="stepper"><button aria-label="Reducir cantidad"
+                        (click)="store.setQuantity(line.product.id, line.quantity - 1)"><fv-icon
+                            name="minus" /></button><strong>{{ line.quantity }}</strong><button
+                        aria-label="Aumentar cantidad" [disabled]="line.quantity >= line.product.stock"
+                        (click)="store.setQuantity(line.product.id, line.quantity + 1)"><fv-icon name="plus" /></button>
+                </div>
+            </div>
+        </article> }
+    </section>
+    <section class="panel summary">
+        <h2>Resumen</h2>
+        <div class="segmented"><button [class.active]="store.delivery() === 'delivery'"
+                (click)="store.delivery.set('delivery')">A domicilio</button><button
+                [class.active]="store.delivery() === 'pickup'" (click)="store.delivery.set('pickup')">Recoger</button>
+        </div>
+        <div class="row-between"><span>Subtotal</span><strong>{{ money(store.subtotal()) }}</strong></div>
+        <div class="row-between"><span>Entrega</span><strong>{{ money(store.fee()) }}</strong></div>
+        <div class="row-between total-line"><strong>Total</strong><strong>{{ money(store.total()) }}</strong></div>
+        @if(store.delivery()==='delivery'){<div class="form-stack"><label>Destinatario<input [(ngModel)]="address.recipient" /></label><label>Calle y número<input [(ngModel)]="address.street" /></label><label>Colonia<input [(ngModel)]="address.colony" /></label><label>Ciudad<input [(ngModel)]="address.city" /></label><label>Estado<input [(ngModel)]="address.state" /></label><label>Código postal<input [(ngModel)]="address.postalCode" /></label><label>Referencia<input [(ngModel)]="address.reference" /></label><label>Teléfono<input [(ngModel)]="address.phone" /></label></div>}<label>Pago<select [(ngModel)]="payment"><option value="Cash">Efectivo</option><option value="Transfer">Transferencia pendiente</option></select></label><button class="btn btn-primary full" [disabled]="busy" (click)="checkout()">Continuar con mi pedido <fv-icon
+                name="arrow" /></button>@if (notice()) { <p class="info-panel" role="status">{{ notice() }}</p> }<p
+            class="muted small">El pedido se registra sin procesar cobros bancarios.</p>
+    </section>
+</div> } @else { <div class="empty-state"><fv-icon name="cart" />
+    <h2>Tu canasta está vacía</h2>
+    <p>Encuentra productos frescos para tu próxima compra.</p><a routerLink="/buscar" class="btn btn-primary">Explorar
+        productos</a>
+</div> }

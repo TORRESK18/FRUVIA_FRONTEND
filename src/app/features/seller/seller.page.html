@@ -1,0 +1,47 @@
+<section class="seller-hero">
+    <div>
+        <p class="hero-tag"><fv-icon name="sprout" /> FRUVIA PARA PRODUCTORES</p>
+        <h1>Tu trabajo.<br />Tu cosecha.<br />Tu precio.</h1>
+        <p>Conecta con hogares antes de cosechar. Planea qué cantidad ofrecer y organiza tus entregas con mayor
+            información.</p><a routerLink="/acceso" [queryParams]="{modo:'registro',rol:'producer',volver:'vender'}"
+            class="btn btn-light">Quiero ser productor <fv-icon name="arrow" /></a>
+    </div>
+    <div class="seller-hero-art"><img
+            src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+            alt="Escena rural agrícola" /></div>
+</section>
+<div class="feature-strip seller-features">
+    <div><fv-icon name="box" /><span><strong>Publica tu cosecha</strong><small>Elige productos y
+                cantidades.</small></span></div>
+    <div><fv-icon name="receipt" /><span><strong>Define tu precio</strong><small>Consulta el importe
+                estimado.</small></span></div>
+    <div><fv-icon name="truck" /><span><strong>Planea la entrega</strong><small>Conoce la demanda
+                anticipada.</small></span></div>
+</div>
+<div class="checkout-grid">
+    <section class="panel">
+        <h2>Prepara tu primera oferta</h2>
+        <p class="muted">Prueba el formulario sin cuenta. Tu borrador se guarda en este dispositivo.</p>
+        <form [formGroup]="form" (ngSubmit)="saveDraft()" class="form-stack"><label>Producto<input
+                    formControlName="name" placeholder="Ej. Jitomate saladette"
+                    maxlength="80" /></label><label>Categoría<select formControlName="category">
+                    <option>Frutas</option>
+                    <option>Verduras</option>
+                </select></label>
+            <div class="form-grid"><label>Precio por kg (MXN)<input type="number" min="1" max="10000" step="0.01"
+                        formControlName="price" /></label><label>Kilos disponibles<input type="number" min="1"
+                        max="100000" step="1" formControlName="quantity" /></label></div><label>Variedad<input formControlName="variety" type="text" /></label><label>Descripción<input formControlName="description" type="text" /></label><label>Aspecto<input formControlName="appearance" type="text" /></label><label>Madurez<input formControlName="ripeness" type="text" /></label><label>Calidad<input formControlName="grade" type="text" /></label><label>Defectos<input formControlName="defects" type="text" /></label><label>Origen<input formControlName="origin" type="text" /></label><label>URL de fotografía<input formControlName="photoUrl" type="url" /></label><label>Fecha de cosecha<input formControlName="harvestDate" type="date" /></label><label>Cierre de oferta<input formControlName="offerEndsAt" type="datetime-local" /></label>@if (form.invalid &&
+            form.touched) { <p class="error-text">Completa los campos con valores válidos.</p> }<button type="submit"
+                class="btn btn-secondary full">Guardar borrador</button><button type="button"
+                class="btn btn-primary full" (click)="publish()">Continuar para publicar <fv-icon
+                    name="arrow" /></button>@if (notice()) { <p role="status" class="info-panel">{{ notice() }}</p> }
+        </form>
+    </section>
+    <section class="panel summary">
+        <h2>Tu estimación</h2>
+        <p class="muted">Importe bruto si vendes todos los kilos al precio que indicaste.</p><strong
+            class="large-price">{{ money(estimate()) }}</strong>
+        <p class="small muted">No descuenta logística, comisiones ni mermas. No representa una venta garantizada.</p>
+        <div class="info-panel"><fv-icon name="shield" /><span>Se requiere un perfil productor para publicar.</span></div>
+    </section>
+</div>

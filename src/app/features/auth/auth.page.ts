@@ -1,0 +1,19 @@
+import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AccountRole, AuthService } from '../../core/auth/auth.service';
+import { IconComponent } from '../../shared/icon.component';
+@Component({ standalone: true, imports: [RouterLink, ReactiveFormsModule, IconComponent], templateUrl: './auth.page.html' })
+export class AuthPage {
+  private readonly fb = inject(FormBuilder).nonNullable; private readonly auth = inject(AuthService); private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);
+  readonly mode = signal<'login'|'register'>(this.route.snapshot.queryParamMap.get('modo') === 'registro' ? 'register' : 'login');
+  readonly busy = signal(false); readonly visible = signal(false); readonly notice = signal('');
+  readonly login = this.fb.group({email:['',[Validators.required,Validators.email,Validators.maxLength(254)]], password:['',[Validators.required,Validators.maxLength(128)]]});
+  readonly register = this.fb.group({name:['',[Validators.required,Validators.minLength(2),Validators.maxLength(100),Validators.pattern(/\S/)]],email:['',[Validators.required,Validators.email,Validators.maxLength(254)]],phone:['',[Validators.required,Validators.pattern(/^[+0-9 ()-]{10,20}$/)]],password:['',[Validators.required,Validators.minLength(10),Validators.maxLength(128)]],role:this.fb.control<AccountRole>(this.route.snapshot.queryParamMap.get('rol') === 'producer' ? 'producer' : 'buyer',Validators.required)});
+  get activeForm() { return this.mode() === 'login' ? this.login : this.register; }
+  changeMode(mode:'login'|'register'):void { if(this.busy() || this.mode() === mode) return; const email=this.activeForm.controls.email.value; this.activeForm.controls.password.reset(); this.mode.set(mode); this.activeForm.controls.email.setValue(email); this.activeForm.markAsUntouched(); this.visible.set(false); this.notice.set(''); }
+  social(provider:'Google'|'Apple'):void { this.notice.set(`El acceso con ${provider} requiere configurar el proveedor de identidad y la API. Aún no está habilitado.`); }
+  async submit():Promise<void> { if(this.busy()) return; this.activeForm.markAllAsTouched(); this.notice.set(''); if(this.activeForm.invalid) return; if(!this.auth.configured){this.notice.set('Formulario válido. La autenticación real aún requiere conectar la API de FRUVIA. Puedes continuar explorando como visitante.');return;} this.busy.set(true); try { if(this.mode()==='login'){const {email,password}=this.login.getRawValue();await this.auth.login({email:email.trim(),password});this.login.controls.password.reset();const next=this.route.snapshot.queryParamMap.get('volver');await this.router.navigate([next==='carrito'?'/carrito':next==='vender'?'/vender':'/cuenta']);}else{const {name,email,password,role,phone}=this.register.getRawValue();await this.auth.register({name:name.trim(),email:email.trim(),password,role,phone});this.register.controls.password.reset();this.changeModeAfterRegister(email);}}catch(error:unknown){this.notice.set(error instanceof HttpErrorResponse && error.status===401?'Correo o contraseña incorrectos.':error instanceof HttpErrorResponse && (error.status===409||error.status===400)?(Array.isArray(error.error)?error.error.join(' '):typeof error.error==='string'?error.error:'Revisa los datos del registro y los requisitos de contraseña.'):'No se pudo completar la solicitud. Revisa tu conexión e intenta nuevamente.');}finally{this.busy.set(false);}}
+  private changeModeAfterRegister(email:string):void {this.mode.set('login');this.login.controls.email.setValue(email);this.visible.set(false);this.notice.set('Cuenta creada. Inicia sesión para continuar.');}
+}

@@ -1,0 +1,8 @@
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { MarketStore } from '../../core/market.store';
+import { AuthService } from '../../core/auth/auth.service';
+import { money } from '../../core/catalog';
+import { IconComponent } from '../../shared/icon.component';
+@Component({standalone:true,imports:[RouterLink,IconComponent,FormsModule],templateUrl:'./cart.page.html'}) export class CartPage {readonly store=inject(MarketStore);private auth=inject(AuthService);private router=inject(Router);readonly money=money;readonly notice=signal('');busy=false;address={recipient:'',street:'',colony:'',city:'San Luis Potosí',state:'San Luis Potosí',postalCode:'',reference:'',phone:''};payment='Cash';async checkout(){if(!this.auth.session()){void this.router.navigate(['/acceso'],{queryParams:{volver:'carrito'}});return;}if(this.busy)return;const lines=this.store.lines();if(new Set(lines.map(x=>x.product.producerId)).size!==1){this.notice.set('Selecciona productos de un solo productor por pedido.');return;}this.busy=true;try{const delivery=this.store.delivery()==='delivery';const address=delivery?await this.auth.request<{id:string}>('POST','/addresses',this.address):null;await this.auth.request('POST','/orders',{lines:lines.map(x=>({productId:x.product.id,kg:x.quantity})),deliveryMode:delivery?'Delivery':'Pickup',addressId:address?.id??null,paymentMethod:this.payment});this.store.clearCart();await this.store.refresh();void this.router.navigate(['/pedidos']);}catch{this.notice.set('No se pudo registrar el pedido. Revisa dirección, perfil y disponibilidad.');}finally{this.busy=false;}}}
